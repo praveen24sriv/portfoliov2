@@ -1,0 +1,29 @@
+<!doctype html><meta name="robots" content="noindex,nofollow"><title>Portfolio layout checks</title>
+<style>body{background:#333;color:white;font:15px monospace}iframe{border:0;transform-origin:top left}section{display:flex;gap:14px;flex-wrap:wrap}</style>
+<pre id="result">Checking…</pre><section></section>
+<script>
+(async()=>{
+ const output=document.querySelector('pre'),stage=document.querySelector('section');
+ output.textContent='';
+ const sizes=[[320,640],[390,844],[430,932],[768,1024],[844,390],[1024,768],[1440,900],[1920,1080],[2560,1440]];
+ for(const path of ['./','projects/','resume/']){
+ const test=document.createElement('iframe');
+ const wait=new Promise(done=>test.onload=done);
+ test.src=path;test.width=390;test.height=844;stage.append(test);await wait;
+ const doc=test.contentDocument;
+ if(!doc.querySelector('.theme-switch')){output.textContent+='stale '+path;return}
+ await doc.fonts.ready;
+ const next=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+ const passes=[];
+ for(const [w,h] of sizes){
+ test.width=w;test.height=h;await next();
+ const bad=[...doc.querySelectorAll('h1,h2,h3,p,summary,li,button,.actions,.project,.controls,.socials,.timeline article,.contact-mail,.footer,.primary, .availability')].filter(el=>{let b=el.getBoundingClientRect();return b.width&&(b.left< -1||b.right>w+1||el.scrollWidth>el.clientWidth+2&&el.clientWidth>0)}).map(e=>e.tagName+'.'+e.className);
+ if(doc.documentElement.scrollWidth>w)bad.push('page');
+ if(bad.length)output.textContent+=path+' '+w+' '+bad.join(',')+'\n';else passes.push(w);
+ }
+ output.textContent+=path+' passed '+passes.join(',')+'\n';test.remove()
+ }
+ for(const [w,h] of sizes.slice(0,3)){const view=document.createElement('iframe');view.width=w;view.height=h;view.src='./';stage.append(view)}
+ output.textContent+='Complete';
+})();
+</script>
