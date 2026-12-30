@@ -1,370 +1,46 @@
 {% extends "base.html" %}
-
-{% block title %}Praveen — Fullstack & Systems{% endblock %}
-
-{% block head %}
-<style>
-  /* ── HERO ───────────────────────────────────────────────── */
-  .hero {
-    min-height: calc(85vh - 120px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-top: 40px;
-    position: relative;
-  }
-  .hero::before {
-    content: '';
-    position: absolute;
-    top: 15%; left: -15%;
-    width: 550px; height: 550px;
-    background: radial-gradient(circle, rgba(162,119,255,.06) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
-  .hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--accent);
-    border: 1px solid rgba(162,119,255,.3);
-    padding: 5px 14px;
-    border-radius: 100px;
-    margin-bottom: 28px;
-    width: fit-content;
-    opacity: 0;
-    animation: fadeUp .6s var(--ease) .05s forwards;
-  }
-  .hero-badge::before {
-    content: '';
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--green);
-    animation: pulse 2s infinite;
-  }
-  @keyframes pulse {
-    0%,100% { opacity:1; transform:scale(1); }
-    50% { opacity:.4; transform:scale(.75); }
-  }
-
-  .hero-name {
-    font-family: var(--font-disp);
-    font-size: clamp(40px, 6.5vw, 72px);
-    font-weight: 800;
-    letter-spacing: -2px;
-    line-height: .95;
-    color: var(--text);
-    opacity: 0;
-    animation: fadeUp .7s var(--ease) .15s forwards;
-  }
-  .hero-name .dot { color: var(--accent); }
-
-  .hero-sub {
-    margin-top: 22px;
-    font-size: 17px;
-    color: var(--text-2);
-    opacity: 0;
-    animation: fadeUp .6s var(--ease) .28s forwards;
-  }
-  .hero-sub strong { color: var(--text); font-weight: 500; }
-
-  .hero-desc {
-    margin-top: 20px;
-    max-width: 520px;
-    font-size: 16px;
-    color: var(--text-2);
-    line-height: 1.9;
-    opacity: 0;
-    animation: fadeUp .6s var(--ease) .38s forwards;
-  }
-
-  .hero-cta {
-    margin-top: 36px;
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    opacity: 0;
-    animation: fadeUp .6s var(--ease) .48s forwards;
-  }
-
-  @keyframes fadeUp {
-    from { opacity:0; transform:translateY(18px); }
-    to   { opacity:1; transform:translateY(0); }
-  }
-
-  /* ── ABOUT ──────────────────────────────────────────────── */
-  .about-grid {
-    display: grid;
-    grid-template-columns: 1fr 260px;
-    gap: 48px;
-    align-items: start;
-  }
-  .about-text p {
-    color: var(--text-2);
-    margin-bottom: 14px;
-    font-size: 16px;
-    line-height: 1.9;
-  }
-  .about-text p strong { color: var(--text); font-weight: 500; }
-
-  .about-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 22px;
-    position: relative;
-    overflow: hidden;
-  }
-  .about-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    opacity: .5;
-  }
-  .about-avatar {
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: 8px;
-    object-fit: cover;
-    background: var(--bg-tag);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 56px;
-    margin-bottom: 18px;
-    border: 1px solid var(--border);
-  }
-  .about-stat {
-    display: flex;
-    justify-content: space-between;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-    gap: 8px;
-  }
-  .about-stat:last-child { border-bottom: none; }
-  .stat-k { color: var(--muted); white-space: nowrap; }
-  .stat-v { color: var(--text); text-align: right; }
-  .stat-v.online { color: var(--green); }
-
-  /* ── SKILLS ─────────────────────────────────────────────── */
-  .skills-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 14px;
-  }
-  .skill-group {
-    background: var(--bg-card);
-    border: 1px solid var(--border-h);
-    border-radius: var(--radius);
-    padding: 22px 24px;
-    transition: border-color .25s, transform .25s, box-shadow .25s;
-    position: relative;
-    overflow: hidden;
-  }
-  /* top gradient line — always visible, subtle */
-  .skill-group::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(162,119,255,.3), transparent);
-    transition: opacity .25s;
-  }
-  /* inner glow that appears on hover */
-  .skill-group::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at 50% 0%, rgba(162,119,255,.07), transparent 70%);
-    opacity: 0;
-    transition: opacity .3s;
-    pointer-events: none;
-  }
-  .skill-group:hover {
-    border-color: rgba(162,119,255,.45);
-    transform: translateY(-3px);
-    box-shadow: 0 8px 32px rgba(162,119,255,.1);
-  }
-  .skill-group:hover::before {
-    background: linear-gradient(90deg, transparent, rgba(162,119,255,.7), transparent);
-  }
-  .skill-group:hover::after { opacity: 1; }
-
-  .skill-group-label {
-    font-size: 11px;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-  /* accent dot before label */
-  .skill-group-label::before {
-    content: '';
-    width: 5px; height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-    opacity: .7;
-    flex-shrink: 0;
-  }
-  .skill-tags { display: flex; flex-wrap: wrap; gap: 7px; }
-
-  /* ── SECTION SPACING ────────────────────────────────────── */
-  section { padding: 48px 0; }
-
-  @media (max-width: 640px) {
-    .about-grid { grid-template-columns: 1fr; }
-    .about-card { order: -1; max-width: 260px; }
-  }
-</style>
-{% endblock %}
-
 {% block content %}
-
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-badge">open to internships &amp; collabs</div>
-
-  <h1 class="hero-name">
-    Praveen<br />
-    Raj<span class="dot">.</span>
-  </h1>
-
-  <p class="hero-sub">
-    <strong>Fullstack Developer</strong> &nbsp;·&nbsp; Backend & Frontend &nbsp;·&nbsp; 3rd Year @ NMIT
-  </p>
-
-  <p class="hero-desc">
-    I build complete web products — from database schema to UI. Strong on the backend,
-    comfortable everywhere else.
-  </p>
-
-  <div class="hero-cta">
-    <a href="{{ get_url(path='/projects') }}" class="btn btn-primary">view projects →</a>
-    <a href="{{ get_url(path='resume') }}" class="btn btn-ghost">résumé</a>
-    <div class="copy-email-wrap">
-      <button class="copy-email-btn" data-email="praveen24.srivastav@gmail.com">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-          <polyline points="22,6 12,13 2,6"/>
-        </svg>
-        say hello
-      </button>
-      <div class="copy-toast">✓ copied!</div>
-    </div>
-  </div>
+<section class="hero" aria-labelledby="intro">
+ <div class="hero-copy">
+  <div class="availability"><i></i> Available for internships · Jan–Jul 2027</div>
+  <h1 id="intro">Praveen Raj<br>Srivastav<span class="accent">.</span></h1>
+  <div class="hero-role">Full-stack engineer.<br><span>Curious about systems.</span></div>
+  <p class="intro">Final-year engineering student in Bengaluru, building thoughtful software across the stack. Currently exploring Rust and the layers beneath the web.</p>
+  <div class="actions"><a class="primary" href="#work">Explore my work <span aria-hidden="true">↓</span></a><a class="text-link" href="{{ config.base_url | safe }}/resume.pdf" target="_blank" rel="noopener">Résumé PDF <span aria-hidden="true">↗</span></a></div>
+ </div>
+ <figure class="sculpture">
+  <div class="sculpture-top"><span><b class="tiny-cross">+</b> In motion</span><span>01 / KINETIC STUDY</span></div>
+  <div class="orbit-stage"><div class="orbit-fallback" aria-hidden="true"><i></i><i></i><i></i><b></b></div><canvas id="orbit" aria-label="Kinetic sculpture of intersecting, rotating metallic rings around a red sphere" role="img"></canvas></div>
+  <figcaption><span>Structure in constant motion.</span><button id="motion-toggle" type="button" hidden aria-pressed="false">Pause motion <span aria-hidden="true">Ⅱ</span></button></figcaption>
+ </figure>
 </section>
-
-<div class="divider"></div>
-
-<!-- ABOUT -->
-<section id="about">
-  <div class="reveal">
-    <div class="sec-label">about</div>
-    <h2 class="sec-title">Who I am</h2>
-  </div>
-
-  <div class="about-grid reveal">
-    <div class="about-text">
-      <p>
-        Hey — I'm Praveen, a <strong>fullstack developer</strong> in my third year at
-        NMIT Bangalore. I build complete web products — REST APIs and databases on the backend,
-        React UIs on the frontend.
-      </p>
-      <p>
-        I like owning the whole stack. There's something satisfying about designing a data model,
-        wiring up the API, and building the interface that consumes it — all yourself.
-      </p>
-      <p>
-        Currently looking for <strong>fullstack or backend internships</strong>.
-        Open to any interesting problems.</p>
-        Open to any interesting problems.
-      </p>
-    </div>
-
-    <div class="about-card">
-      <img class="about-avatar" src="{{ get_url(path='m2.png') }}" alt="Praveen">
-      <div class="about-stat">
-        <span class="stat-k">status</span>
-        <span class="stat-v online">● open to work</span>
-      </div>
-      <div class="about-stat">
-        <span class="stat-k">year</span>
-        <span class="stat-v">3rd year ECE</span>
-      </div>
-      <div class="about-stat">
-        <span class="stat-k">college</span>
-        <span class="stat-v">NMIT, Bengaluru</span>
-      </div>
-      <div class="about-stat">
-        <span class="stat-k">focus</span>
-        <span class="stat-v">fullstack dev</span>
-      </div>
-    </div>
-  </div>
+<div class="index-line"><span><span class="accent">●</span> Based in Bengaluru, India</span><span>ECE · NMIT · Class of 2027</span><span>Designing, building, learning.</span></div>
+<section id="work" class="section">
+ <div class="section-heading"><div><span class="eyebrow">01 / Work</span><h2>Built to work<span class="accent">.</span></h2></div><a href="{{ config.base_url | safe }}/projects/" class="text-link">All projects ↗</a></div>
+ {% include "partials/work.html" %}
 </section>
-
-<div class="divider"></div>
-
-<!-- SKILLS -->
-<section id="skills">
-  <div class="reveal">
-    <div class="sec-label">skills</div>
-    <h2 class="sec-title">What I work with</h2>
-  </div>
-
-  <div class="skills-grid">
-    <div class="skill-group reveal">
-      <div class="skill-group-label">Frontend</div>
-      <div class="skill-tags">
-        <span class="tag">TypeScript</span>
-        <span class="tag">React.js</span>
-        <span class="tag">Redux Toolkit</span>
-        <span class="tag">Tailwind CSS</span>
-        <span class="tag">JavaScript</span>
-        <span class="tag">HTML / CSS</span>
-      </div>
-    </div>
-    <div class="skill-group reveal">
-      <div class="skill-group-label">Backend</div>
-      <div class="skill-tags">
-        <span class="tag">Node.js</span>
-        <span class="tag">Express</span>
-        <span class="tag">GraphQL</span>
-        <span class="tag">REST API</span>
-        <span class="tag">JWT</span>
-        <span class="tag">Python</span>
-      </div>
-    </div>
-    <div class="skill-group reveal">
-      <div class="skill-group-label">Databases & ORM</div>
-      <div class="skill-tags">
-        <span class="tag">MongoDB</span>
-        <span class="tag">PostgreSQL</span>
-        <span class="tag">DrizzleORM</span>
-        <span class="tag">Appwrite</span>
-        <span class="tag">Redis</span>
-      </div>
-    </div>
-    <div class="skill-group reveal">
-      <div class="skill-group-label">Tools & Infra</div>
-      <div class="skill-tags">
-        <span class="tag">Git</span>
-        <span class="tag">Docker</span>
-        <span class="tag">Cloudinary</span>
-        <span class="tag">Jest</span>
-        <span class="tag">Linux</span>
-      </div>
-    </div>
-  </div>
+<section id="experience" class="section">
+ <div class="section-heading"><div><span class="eyebrow">02 / Experience</span><h2>Beyond the repo<span class="accent">.</span></h2></div></div>
+ <div class="timeline">
+  <article><div class="timeline-time">2025</div><div><h3>Shopto AI</h3><p class="job-role">Software Development Intern</p><p>Built features for a MERN restaurant POS, working on REST APIs, real-time data streams and frontend state management. Improved request handling and caching with Redux.</p></div><span class="category">Internship</span></article>
+  <article><div class="timeline-time">2025</div><div><h3>Palisadoes Foundation</h3><p class="job-role">Open-source contributor · Talawa API</p><p>Contributed fixes and test coverage to an open-source community management platform, including 40+ test cases and coverage improvements.</p></div><a class="category" href="https://github.com/PalisadoesFoundation/talawa-api" target="_blank" rel="noopener">Open source ↗</a></article>
+  <article><div class="timeline-time">2023—2027</div><div><h3>Nitte Meenakshi Institute of Technology</h3><p class="job-role">B.E. · Electronics &amp; Communication Engineering · Final year</p><p>9.26 / 10 CGPA. General Secretary, Enigma (Entrepreneurship Cell).</p></div><span class="category">Education</span></article>
+ </div>
 </section>
-
-{% endblock %}
+<section id="about" class="section about">
+ <div class="section-heading"><div><span class="eyebrow">03 / About</span><h2>Always learning<span class="accent">.</span></h2></div></div>
+ <div class="about-grid"><div class="about-copy"><p class="lead">I like building at the intersection of good interfaces, reliable backends and the systems that make them possible.</p><p>I'm in my fourth year at NMIT. My background spans full-stack development, open source and applied AI. I'm now spending more time learning how software works closer to the machine, starting with Rust and systems programming.</p><p>Outside the code editor, I enjoy hackathons, entrepreneurship and working with people who like turning ideas into things that actually ship.</p>
+ <div class="now"><span class="eyebrow"><span class="accent">●</span> Currently exploring</span><strong>Rust &amp; systems programming</strong><p>Ownership, memory, concurrency and building reliable software.</p></div></div>
+ <div id="skills" class="skills"><h3>Toolkit</h3><dl><div><dt>Languages</dt><dd>Java · JavaScript · Python · C/C++ · Rust (learning)</dd></div><div><dt>Frontend</dt><dd>React · Redux Toolkit · Tailwind CSS</dd></div><div><dt>Backend</dt><dd>Node.js · Express · FastAPI · REST APIs</dd></div><div><dt>Data &amp; tools</dt><dd>MongoDB · Appwrite · Git · Linux · Docker</dd></div><div><dt>AI / ML</dt><dd>PyTorch · OpenCV · NumPy · scikit-learn</dd></div></dl></div></div>
+</section>
+<section class="section recognition"><div class="section-heading"><div><span class="eyebrow">04 / Recognition</span><h2>Outside the classroom<span class="accent">.</span></h2></div></div>
+ <div class="awards"><article><span class="award-symbol">01</span><div><h3>Founders Forum</h3><p>IIT Hyderabad · First prize</p></div></article><article><span class="award-symbol">02</span><div><h3>Boardroom</h3><p>IIT Madras · First runner-up</p></div></article><article><span class="award-symbol">03</span><div><h3>I-Solve Hackathon</h3><p>Bengaluru Traffic Police · First runner-up</p></div></article><article><span class="award-symbol">04</span><div><h3>KPIT K-Impact</h3><p>2025 · EV thermal management finalist</p></div></article><article><span class="award-symbol">05</span><div><h3>Intel Unnati</h3><p>LLM inference on CPU and custom chatbot fine-tuning</p></div></article></div>
+</section>
+<section id="contact" class="contact">
+ <div class="availability"><i></i> Open to internships · Jan–Jul 2027</div>
+ <h2>Let's build<br>something<span class="accent">.</span></h2>
+ <p>Interested in software engineering, full-stack and systems opportunities.</p>
+ <a class="contact-mail" href="mailto:praveen24.srivastav@gmail.com">praveen24.srivastav@gmail.com <span aria-hidden="true">↗</span></a>
+ <div class="socials"><a href="https://github.com/praveen24sriv" target="_blank" rel="noopener">GitHub ↗</a><a href="https://www.linkedin.com/in/praveen-raj-srivastav-a225a928a/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://x.com/praveen24_raj" target="_blank" rel="noopener">X / Twitter ↗</a><a href="{{ config.base_url | safe }}/resume.pdf" target="_blank" rel="noopener">Résumé ↗</a></div>
+</section>
+{% endblock content %}

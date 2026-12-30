@@ -1,6 +1,6 @@
 +++
 title = "Projects"
-description = "Things I've built — fullstack web dev projects, systems work, and experiments."
+description = "Selected software, applied AI and engineering projects."
 template = "projects.html"
 path = "projects"
 +++

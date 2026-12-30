@@ -1,5 +1,5 @@
 +++
 title = "Praveen Raj Srivastav"
-description = "3rd Year @ NMIT | FullStack web developer | Systems"
+description = "Final-year engineering student | Full-stack engineer | Systems and Rust"
 template = "index.html"
 +++
