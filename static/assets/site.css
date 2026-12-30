@@ -80,3 +80,6 @@ html:not([data-theme]) .menu{display:none}
 @media(max-width:330px){.intro,.project-info>p:not(.project-tagline){font-size:15px}.timeline article{display:flex;flex-direction:column;gap:10px}.category{order:-1}.timeline-time{order:-2}}
 @media(max-height:520px) and (orientation:landscape){.masthead{height:60px}.hero{padding-top:32px}.menu+nav,nav.open{max-height:calc(100dvh - 72px);overflow:auto}}
 @media(prefers-reduced-motion:reduce){.theme-switch:hover svg,.project-art a:hover img,.primary:hover,.more-work a:hover{transform:none;scale:1}}
+.skills summary span{white-space:nowrap;font-size:16px}
+.zentry-art a{aspect-ratio:2.34}
+@media(max-width:900px){.project-art a{--lift:0px!important}}
