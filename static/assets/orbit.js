@@ -1,127 +1,131 @@
 (() => {
-  'use strict';
-  const canvas = document.querySelector('#orbit');
+  const root = document.documentElement, body = document.body;
+  const canvas = document.querySelector('#field'), ctx = canvas?.getContext('2d');
   const button = document.querySelector('#motion-toggle');
-  if (!canvas || !button) return;
-  const stage = canvas.parentElement;
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
-  const TAU = Math.PI * 2;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = reduced.matches, visible = true, raf = 0, w = 0, h = 0, time = 0, previous = 0, lastDraw = 0;
-  let targetX = 0, targetY = 0, pointerX = 0, pointerY = 0;
-  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-  const sin = Math.sin, cos = Math.cos;
-  const rotate = (p, x, y, z) => {
-    const a = p[0], b = p[1] * cos(x) - p[2] * sin(x), c = p[1] * sin(x) + p[2] * cos(x);
-    const d = a * cos(y) + c * sin(y), e = -a * sin(y) + c * cos(y);
-    return [d * cos(z) - b * sin(z), d * sin(z) + b * cos(z), e];
-  };
-  // A gyroscope constructed from true 3D torus meshes, with independent axes.
-  const rings = [
-    { r:1.30, tube:.085, color:[172,193,199], tilt: .72, phase:.32, speed:.20 },
-    { r:1.04, tube:.073, color:[198,191,161], tilt:1.28, phase:2.1, speed:-.27 },
-    { r:.76, tube:.077, color:[130,172,183], tilt:.93, phase:4.5, speed:.33 }
-  ];
-  const N = 64, M = 10;
-  const meshes = rings.map(r => {
-    const vertices = [], normals = [], faces = [];
-    for (let i=0;i<N;i++) for(let j=0;j<M;j++) {
-      const u = i*TAU/N, v = j*TAU/M, cv = cos(v), sv = sin(v), cu = cos(u), su = sin(u);
-      vertices.push([(r.r+r.tube*cv)*cu,(r.r+r.tube*cv)*su,r.tube*sv]);
-      normals.push([cv*cu,cv*su,sv]);
+  const small = matchMedia('(max-width:760px)');
+  const cards = [...document.querySelectorAll('.project')];
+  const sections = [...document.querySelectorAll('main section[id]')];
+  const nav = [...document.querySelectorAll('nav a[href*="#"]')];
+  const clamp = (x,a=0,b=1) => Math.min(b, Math.max(a,x));
+  let paused = reduced.matches, progress = 0, ticking = false;
+  let w=0,h=0,clock=0,last=0,frame=0,visible=true,dx=0,dy=0,mx=0,my=0;
+  const {sin,cos,PI}=Math;
+  const tau=PI*2;
+  // Sample a closed space curve and build an orthogonal frame for each rib.
+  function center(t) {
+    const r=1+.38*cos(3*t);
+    return [r*cos(2*t),r*sin(2*t),.56*sin(3*t)];
+  }
+  const norm=v=>{const d=Math.hypot(...v);return v.map(n=>n/d)};
+  const cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d];
+  function makeRibs(n){
+    return Array.from({length:n},(_,i)=>{
+      const t=tau*i/n, p=center(t), v=norm(center(t+.001).map((x,k)=>x-p[k]));
+      const a=norm(cross(v,[0,0,1])),b=cross(v,a);
+      return {p,a,b,t};
+    });
+  }
+  let ribs=[];
+  const circle=Array.from({length:45},(_,i)=>[cos(i*tau/44),sin(i*tau/44)]);
+  function draw(){
+    if(!ctx||!w||!h)return;
+    const mobile=small.matches, q=paused?0:progress;
+    const radius=(mobile?Math.min(w*.298,h*.282):Math.min(w*.165,h*.219))*(1+q*.74);
+    const x0=w*(mobile?.65:.777)-q*w*.12, y0=h*(mobile?.52:.476)+q*h*.07;
+    const ax=.58+.22*sin(clock*.42)+dy*.27+q*1.8, ay=-.37+.32*cos(clock*.35)+dx*.33+q*1.5, az=-.64+clock*.084+q*1.45;
+    const u=cos(ax),v=sin(ax),c=cos(ay),d=sin(ay),e=cos(az),f=sin(az);
+    function turn([x,y,z]){
+      const j=y*u-z*v,k=y*v+z*u,l=x*c+k*d;
+      return [l*e-j*f,l*f+j*e,k*c-x*d];
     }
-    for(let i=0;i<N;i++) for(let j=0;j<M;j++) {
-      const a=i*M+j,b=((i+1)%N)*M+j,c=((i+1)%N)*M+(j+1)%M,d=i*M+(j+1)%M;
-      faces.push([a,b,c,d]);
-    }
-    return {r,vertices,normals,faces};
-  });
-  function draw() {
-    if (!w || !h) return;
     ctx.clearRect(0,0,w,h);
-    const scale = Math.min(w,h) * .318, cx = w/2, cy = h/2;
-    const faces = [];
-    const project = p => {
-      const f=4.8/(4.8-p[2]);
-      return [cx+p[0]*scale*f,cy+p[1]*scale*f,p[2]];
-    };
-    for(const {r,vertices,normals,faces:quads} of meshes){
-      const rx = r.tilt + .29*sin(time*r.speed+r.phase), ry = .60*cos(time*r.speed+r.phase)+pointerX*.35, rz = r.phase + time*r.speed*.42 + pointerY*.24;
-      const transform = p=>rotate(rotate(p,rx,ry,rz),.12+pointerY*.16,-.18+pointerX*.2,0);
-      const points=vertices.map(p=>project(transform(p)));
-      const ns=normals.map(transform);
-      for(const ids of quads){
-        const norm=ns[ids[0]];
-        if(norm[2]<-.14) continue;
-        const z=ids.reduce((a,i)=>a+points[i][2],0)/4;
-        const dot=clamp(norm[0]*-.46+norm[1]*-.63+norm[2]*.63,0,1);
-        const spec=Math.pow(clamp(norm[0]*-.23+norm[1]*-.36+norm[2]*.9,0,1),15);
-        const col=r.color.map(v=>Math.round(clamp(v*(.40+.74*dot)+90*spec,0,255)));
-        faces.push({z, points:ids.map(i=>points[i]), color:'rgb('+col.join(',')+')'});
+    ctx.globalCompositeOperation='source-over';
+    const glow=ctx.createRadialGradient(x0,y0,0,x0,y0,radius*2.15);
+    glow.addColorStop(0,'#287ca637');glow.addColorStop(.55,'#385dd629');glow.addColorStop(1,'#16486b00');
+    ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+    const layers=ribs.map(({p,a,b,t})=>({p:turn(p),a:turn(a),b:turn(b),t})).sort((a,b)=>a.p[2]-b.p[2]);
+    ctx.lineJoin='round';
+    for(const {p,a,b,t} of layers){
+      const r=.352+.10*sin(t*3-clock*.61)+.044*cos(5*t+clock*.48);
+      const light=clamp(.53+p[2]*.28);
+      const shade=.5+.5*cos(2*t+clock*.27);
+      const hue=166+shade*78;
+      const k=radius*5/(5-p[2]),px=x0+p[0]*k,py=y0+p[1]*k;
+      const g=ctx.createLinearGradient(px-r*k,py-r*k,px+r*k,py+r*k);
+      g.addColorStop(0,'hsla('+hue+',92%,76%,'+(.41+light*.5)+')');
+      g.addColorStop(.28,'hsla('+(hue+8)+',93%,68%,'+(.18+light*.43)+')');
+      g.addColorStop(.57,'hsla('+(hue+17)+',93%,46%,.15)');
+      g.addColorStop(.86,'hsla('+(hue-9)+',100%,76%,'+(.25+light*.68)+')');
+      g.addColorStop(1,'rgba(205,255,250,.92)');
+      ctx.beginPath();
+      for(const [s,j] of circle){
+        const z=p[2]+r*(a[2]*s+b[2]*j),scale=radius*5/(5-z);
+        ctx.lineTo(x0+(p[0]+r*(a[0]*s+b[0]*j))*scale,y0+(p[1]+r*(a[1]*s+b[1]*j))*scale);
       }
+      ctx.closePath();ctx.fillStyle='rgba(4,13,32,.085)';ctx.fill();
+      ctx.strokeStyle=g;ctx.lineWidth=mobile?.84:1.12;ctx.stroke();
     }
-    // Draw the core in the same depth order as the rings.
-    faces.push({z:0,core:true});
-    faces.sort((a,b)=>a.z-b.z);
-    for(const face of faces){
-      if(face.core){
-        const rr=scale*.235;
-        const g=ctx.createRadialGradient(cx-rr*.33,cy-rr*.39,rr*.05,cx,cy,rr);
-        g.addColorStop(0,'#ffd2af');g.addColorStop(.28,'#ff8c64');g.addColorStop(.65,'#e44c32');g.addColorStop(1,'#7d241d');
-        ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,rr,0,TAU);ctx.fill();
-      }else{
-        const p=face.points;
-        ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)ctx.lineTo(p[j][0],p[j][1]);ctx.closePath();
-        ctx.fillStyle=face.color;ctx.strokeStyle=face.color;ctx.lineWidth=.65;ctx.fill();ctx.stroke();
-      }
-    }
-    // A small fixed reticle around the sculpture instead of extra moving elements.
-    ctx.strokeStyle='rgba(209,226,230,.32)';ctx.lineWidth=1;
-    for (const x of [-1,1]) for(const y of [-1,1]){
-      const a=cx+x*scale*1.46,b=cy+y*scale*1.46;
-      ctx.beginPath();ctx.moveTo(a-x*10,b);ctx.lineTo(a,b);ctx.lineTo(a,b-y*10);ctx.stroke();
-    }
-  }
-  function render(now){
-    raf=0;
-    if(paused||!visible||document.hidden)return;
-    if(previous)time+=Math.min((now-previous)/1000,.06);
-    previous=now;
-    if(now-lastDraw>=(w<450?55:34)){
-      pointerX+=(targetX-pointerX)*.09;pointerY+=(targetY-pointerY)*.09;
-      draw();lastDraw=now;
-    }
-    raf=requestAnimationFrame(render);
-  }
-  function update(){
-    button.setAttribute('aria-pressed',String(paused));
-    button.textContent=paused?'Resume motion ▶':'Pause motion Ⅱ';
-    if(raf){cancelAnimationFrame(raf);raf=0;}
-    previous=0;
-    if(!paused&&visible&&!document.hidden)raf=requestAnimationFrame(render);
-    else draw();
   }
   function size(){
-    const bounds=stage.getBoundingClientRect();
-    w=bounds.width;h=bounds.height;
-    if(!w||!h)return;
-    const dpr=Math.min(devicePixelRatio||1,1.6);
-    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    draw();stage.classList.add('ready');button.hidden=false;
+    if(!ctx)return;
+    const box=canvas.getBoundingClientRect();w=box.width;h=box.height;
+    const ratio=Math.min(devicePixelRatio||1,1.65,2100/w);
+    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
+    ribs=makeRibs(small.matches?166:290);draw();
   }
-  button.addEventListener('click',()=>{paused=!paused;update();});
-  stage.addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch')return;
-    const r=stage.getBoundingClientRect();
-    targetX=clamp((e.clientX-r.left)/r.width*2-1,-1,1);
-    targetY=clamp((e.clientY-r.top)/r.height*2-1,-1,1);
-  });
-  stage.addEventListener('pointerleave',()=>{targetX=0;targetY=0;});
-  if('ResizeObserver'in window)new ResizeObserver(size).observe(stage);else addEventListener('resize',size);
-  if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;update();},{threshold:.05}).observe(stage);
-  document.addEventListener('visibilitychange',update);
-  reduced.addEventListener?.('change',e=>{paused=e.matches;update();});
-  size();update();
+  function animate(now){
+    frame=0;
+    if(!visible||paused||document.hidden)return;
+    if(now-last>=(small.matches?49:32)){
+      clock+=Math.min((now-last)/1000,.075);last=now;
+      dx+=(mx-dx)*.085;dy+=(my-dy)*.085;draw();
+    }
+    frame=requestAnimationFrame(animate);
+  }
+  function sync(){
+    if(!ctx)return;
+    cancelAnimationFrame(frame);frame=0;last=0;
+    button.hidden=false;button.textContent=paused?'▷ Play motion':'Ⅱ Pause motion';
+    if(visible&&!paused&&!document.hidden)frame=requestAnimationFrame(animate);
+    else if(visible)draw();
+  }
+  function update(){
+    ticking=false;
+    const y=scrollY,H=innerHeight;
+    root.style.setProperty('--progress',clamp(y/Math.max(1,root.scrollHeight-H)));
+    body.classList.toggle('scrolled',y>12);
+    progress=clamp(y/H);
+    const active=sections.filter(s=>s.getBoundingClientRect().top<H*.36).pop()?.id;
+    nav.forEach(a=>{if(a.hash==='#'+active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+    const bounds=cards.map(el=>el.getBoundingClientRect());
+    cards.forEach((el,i)=>{
+      const rect=bounds[i],next=bounds[i+1];
+      const stack=next&&innerWidth>=960&&H>=780&&!document.querySelector('.project details[open]')?clamp((rect.bottom-next.top)/rect.height):0;
+      el.style.transform=paused?'none':'scale('+(1-stack*.044)+')';
+      el.style.setProperty('--lift',paused?'0px':clamp((rect.top+rect.height*.5-H*.5)/H,-.6,.6)*34+'px');
+    });
+  }
+  function schedule(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
+  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);
+  addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse'){mx=ev.clientX/innerWidth*2-1;my=ev.clientY/innerHeight*2-1}},{passive:true});
+  for(const card of cards){
+    const art=card.querySelector('.project-art');
+    art.addEventListener('pointermove',ev=>{
+      if(paused||ev.pointerType!=='mouse')return;
+      const box=art.getBoundingClientRect(),x=(ev.clientX-box.left)/box.width,y=(ev.clientY-box.top)/box.height;
+      art.style.setProperty('--rx',(0.5-y)*8+'deg');art.style.setProperty('--ry',(x-.5)*10+'deg');
+      art.style.setProperty('--x',100*x+'%');art.style.setProperty('--y',100*y+'%');
+    });
+    art.addEventListener('pointerleave',()=>art.removeAttribute('style'));
+    card.querySelector('details').addEventListener('toggle',schedule);
+  }
+  if(ctx){
+    button.addEventListener('click',()=>{paused=!paused;sync();schedule()});
+    if('ResizeObserver' in window)new ResizeObserver(size).observe(canvas);else addEventListener('resize',size);
+    if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(canvas);
+    document.addEventListener('visibilitychange',sync);size();sync();
+  }
+  reduced.addEventListener?.('change',ev=>{paused=ev.matches;sync();schedule()});
+  update();
 })();

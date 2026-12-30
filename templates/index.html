@@ -1,26 +1,22 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero" aria-labelledby="intro">
+ <div class="scene" aria-hidden="true"><canvas id="field"></canvas></div>
  <div class="hero-copy">
-  <div class="availability"><i></i> Available for internships · Jan–Jul 2027</div>
-  <h1 id="intro">Praveen Raj<br>Srivastav<span class="accent">.</span></h1>
-  <div class="hero-role">Full-stack engineer.<br><span>Curious about systems.</span></div>
-  <p class="intro">Final-year engineering student in Bengaluru, building thoughtful software across the stack. Currently exploring Rust and the layers beneath the web.</p>
-  <div class="actions"><a class="primary" href="#work">Explore my work <span aria-hidden="true">↓</span></a><a class="text-link" href="{{ config.base_url | safe }}/resume.pdf" target="_blank" rel="noopener">Résumé PDF <span aria-hidden="true">↗</span></a></div>
+  <div class="availability"><i></i> Open to internships <span>Jan – Jul 2027</span></div>
+  <h1 id="intro">Praveen Raj<br><em>Srivastav</em></h1>
+  <p class="hero-role">Full-stack engineer with an interest in systems.</p>
+  <p class="intro">Fourth-year ECE student at NMIT, Bengaluru. <br>Currently exploring Rust and systems programming.</p>
+  <div class="actions"><a class="primary" href="#work">Selected work <span aria-hidden="true">↓</span></a><a class="text-link" href="{{ config.base_url | safe }}/resume.pdf" target="_blank" rel="noopener">Résumé PDF ↗</a></div>
  </div>
- <figure class="sculpture">
-  <div class="sculpture-top"><span><b class="tiny-cross">+</b> In motion</span><span>01 / KINETIC STUDY</span></div>
-  <div class="orbit-stage"><div class="orbit-fallback" aria-hidden="true"><i></i><i></i><i></i><b></b></div><canvas id="orbit" aria-label="Kinetic sculpture of intersecting, rotating metallic rings around a red sphere" role="img"></canvas></div>
-  <figcaption><span>Structure in constant motion.</span><button id="motion-toggle" type="button" hidden aria-pressed="false">Pause motion <span aria-hidden="true">Ⅱ</span></button></figcaption>
- </figure>
+ <div class="hero-end"><div class="socials"><a href="https://github.com/praveen24sriv">GitHub ↗</a><a href="https://www.linkedin.com/in/praveen-raj-srivastav-a225a928a/">LinkedIn ↗</a><a href="mailto:praveen24.srivastav@gmail.com">Email ↗</a></div><button id="motion-toggle" type="button" hidden>Pause motion</button></div>
 </section>
-<div class="index-line"><span><span class="accent">●</span> Based in Bengaluru, India</span><span>ECE · NMIT · Class of 2027</span><span>Designing, building, learning.</span></div>
 <section id="work" class="section">
- <div class="section-heading"><div><span class="eyebrow">01 / Work</span><h2>Built to work<span class="accent">.</span></h2></div><a href="{{ config.base_url | safe }}/projects/" class="text-link">All projects ↗</a></div>
+ <div class="section-heading"><div><h2>Selected work<span class="accent">.</span></h2></div><a href="https://github.com/praveen24sriv?tab=repositories" class="text-link">GitHub ↗</a></div>
  {% include "partials/work.html" %}
 </section>
 <section id="experience" class="section">
- <div class="section-heading"><div><span class="eyebrow">02 / Experience</span><h2>Beyond the repo<span class="accent">.</span></h2></div></div>
+ <div class="section-heading"><div><h2>Experience<span class="accent">.</span></h2></div></div>
  <div class="timeline">
   <article><div class="timeline-time">2025</div><div><h3>Shopto AI</h3><p class="job-role">Software Development Intern</p><p>Built features for a MERN restaurant POS, working on REST APIs, real-time data streams and frontend state management. Improved request handling and caching with Redux.</p></div><span class="category">Internship</span></article>
   <article><div class="timeline-time">2025</div><div><h3>Palisadoes Foundation</h3><p class="job-role">Open-source contributor · Talawa API</p><p>Contributed fixes and test coverage to an open-source community management platform, including 40+ test cases and coverage improvements.</p></div><a class="category" href="https://github.com/PalisadoesFoundation/talawa-api" target="_blank" rel="noopener">Open source ↗</a></article>
@@ -28,13 +24,13 @@
  </div>
 </section>
 <section id="about" class="section about">
- <div class="section-heading"><div><span class="eyebrow">03 / About</span><h2>Always learning<span class="accent">.</span></h2></div></div>
- <div class="about-grid"><div class="about-copy"><p class="lead">I like building at the intersection of good interfaces, reliable backends and the systems that make them possible.</p><p>I'm in my fourth year at NMIT. My background spans full-stack development, open source and applied AI. I'm now spending more time learning how software works closer to the machine, starting with Rust and systems programming.</p><p>Outside the code editor, I enjoy hackathons, entrepreneurship and working with people who like turning ideas into things that actually ship.</p>
+ <div class="section-heading"><div><h2>About me<span class="accent">.</span></h2></div></div>
+ <div class="about-grid"><div class="about-copy"><p class="lead">I like following a request from the first click down to the database.</p><p>At NMIT, I study electronics and communication engineering. Most of my software work has been in web apps and APIs. Lately I’ve been learning Rust to understand what happens in memory when a program runs.</p><p>I also help run Enigma, our entrepreneurship cell, and compete in hackathons.</p>
  <div class="now"><span class="eyebrow"><span class="accent">●</span> Currently exploring</span><strong>Rust &amp; systems programming</strong><p>Ownership, memory, concurrency and building reliable software.</p></div></div>
  <div id="skills" class="skills"><h3>Toolkit</h3><dl><div><dt>Languages</dt><dd>Java · TypeScript · JavaScript · Python · C/C++ · Rust (learning)</dd></div><div><dt>Frontend</dt><dd>React · Redux Toolkit · Tailwind CSS · HTML/CSS</dd></div><div><dt>Backend</dt><dd>Node.js · Express · FastAPI · GraphQL · REST APIs · JWT</dd></div><div><dt>Data &amp; tools</dt><dd>MongoDB · PostgreSQL · Redis · Drizzle ORM · Appwrite · Git · Linux · Docker · Jest · Cloudinary</dd></div><div><dt>AI / ML</dt><dd>PyTorch · OpenCV · NumPy · scikit-learn</dd></div></dl></div></div>
 </section>
-<section class="section recognition"><div class="section-heading"><div><span class="eyebrow">04 / Recognition</span><h2>Outside the classroom<span class="accent">.</span></h2></div></div>
- <div class="awards"><article><span class="award-symbol">01</span><div><h3>Founders Forum</h3><p>IIT Hyderabad · First prize</p></div></article><article><span class="award-symbol">02</span><div><h3>Boardroom</h3><p>IIT Madras · First runner-up</p></div></article><article><span class="award-symbol">03</span><div><h3>I-Solve Hackathon</h3><p>Bengaluru Traffic Police · First runner-up</p></div></article><article><span class="award-symbol">04</span><div><h3>KPIT K-Impact</h3><p>2025 · EV thermal management finalist</p></div></article><article><span class="award-symbol">05</span><div><h3>Intel Unnati</h3><p>LLM inference on CPU and custom chatbot fine-tuning</p></div></article></div>
+<section class="section recognition"><div class="section-heading"><div><h2>Recognition<span class="accent">.</span></h2></div></div>
+ <div class="awards"><article><div><h3>Founders Forum</h3><p>IIT Hyderabad · First prize</p></div></article><article><div><h3>Boardroom</h3><p>IIT Madras · First runner-up</p></div></article><article><div><h3>I-Solve Hackathon</h3><p>Bengaluru Traffic Police · First runner-up</p></div></article><article><div><h3>KPIT K-Impact</h3><p>2025 · EV thermal management finalist</p></div></article><article><div><h3>Intel Unnati</h3><p>LLM inference on CPU and custom chatbot fine-tuning</p></div></article></div>
 </section>
 <section id="contact" class="contact">
  <div class="availability"><i></i> Open to internships · Jan–Jul 2027</div>
