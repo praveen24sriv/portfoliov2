@@ -24,11 +24,11 @@ h1,h2,h3,p,dl,dd{margin:0}h1,h2,h3,strong,.primary{font-family:var(--heading);fo
 [data-theme=light] .project-art a{box-shadow:0 12px 36px #18392727}
 [data-theme=light] .primary:hover{background:#216e50;color:white}
 .controls{display:flex;align-items:center;gap:9px;order:3;margin-left:22px}
-.theme-switch:not([hidden]),#motion-toggle:not([hidden]),.menu{display:grid;place-items:center;min-width:44px;height:44px;border:1px solid var(--edge);border-radius:99px;color:var(--ink);background:var(--wash);transition:background .2s,color .2s}
+.theme-switch:not([hidden]),.menu{display:grid;place-items:center;min-width:44px;height:44px;border:1px solid var(--edge);border-radius:99px;color:var(--ink);background:var(--wash);transition:background .2s,color .2s}
 .theme-switch svg{transition:transform .4s}.theme-switch:hover svg{transform:rotate(25deg)}
 .controls .menu,.moon,[data-theme=light] .sun{display:none}
 [data-theme=light] .moon{display:block}
-.theme-switch:not([hidden]):hover,#motion-toggle:not([hidden]):hover,.menu:hover{color:var(--mint);border-color:var(--mint)}
+.theme-switch:not([hidden]):hover,.menu:hover{color:var(--mint);border-color:var(--mint)}
 .hero-end{padding-bottom:15px}.hero-copy{max-width:min(100%,740px)}.hero h1{letter-spacing:-.065em}
 .availability span{color:var(--gold)}
 .project-grid,.project-art,.project-info,.timeline article>div,.about-grid>*,.resume-layout>*{min-width:0}
@@ -83,3 +83,32 @@ html:not([data-theme]) .menu{display:none}
 .skills summary span{white-space:nowrap;font-size:16px}
 .zentry-art a{aspect-ratio:2.34}
 @media(max-width:900px){.project-art a{--lift:0px!important}}
+
+
+/* Keep the wide project layout intact. The disclosure holds the longer copy on phones. */
+@media(max-width:760px), (max-width:900px) and (max-height:500px){
+  .hero-end{display:none}
+  .project-grid{gap:24px}
+  .project-art{padding:14px 18px}
+  .project-art a{aspect-ratio:2.5;max-width:350px;--lift:0px!important}
+  .project-info{padding:16px 20px 10px}
+  .project-meta{font-size:10px;line-height:1.4;gap:5px}
+  .project h3{font-size:29px;margin:10px 0 5px}
+  .project-tagline{font-size:16px;line-height:1.35;margin:0 0 4px}
+  .project-links{gap:0 24px}
+  .project-links a{font-size:14px}
+  .project details{margin:0;padding:0;font-size:14px}
+  .project details p{margin:4px 0 14px;line-height:1.6}
+  .project details .tags{margin:0 0 14px}
+  .project summary{min-height:44px}
+}
+@media(max-width:355px){
+  .project-info{padding-inline:16px}
+  .project-meta>span:first-child{max-width:60%}
+}
+@media(min-width:600px) and (max-width:900px) and (max-height:500px){
+  .project{grid-template-columns:40% 60%}
+  .project-art{padding:12px}
+  .project-art a{aspect-ratio:1.8}
+  .hero-end{display:flex}
+}
